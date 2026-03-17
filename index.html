@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Espacios Rurales y Urbanos — Juego de Estudio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0f0e17;--surface:#1a1929;--surface2:#252438;
+  --orange:#ff6b35;--orange2:#ff9a5c;--gold:#ffd166;
+  --teal:#06d6a0;--red:#ef476f;--text:#fffffe;--muted:#a7a9be;
+  --border:rgba(255,255,255,0.08);--purple:#b56bff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+.bg-grid{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(255,107,53,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,107,53,0.04) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+.bg-blob{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0}
+.blob1{width:400px;height:400px;background:rgba(255,107,53,0.12);top:-100px;right:-100px;animation:drift 12s ease-in-out infinite alternate}
+.blob2{width:300px;height:300px;background:rgba(6,214,160,0.08);bottom:-50px;left:-80px;animation:drift 16s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translate(0,0)}to{transform:translate(30px,40px)}}
+.wrap{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:2rem 1.5rem}
+header{text-align:center;padding:2.5rem 0 1.5rem}
+header h1{font-family:'Syne',sans-serif;font-size:clamp(2rem,6vw,3.2rem);font-weight:800;background:linear-gradient(135deg,var(--orange),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.1}
+header p{color:var(--muted);font-size:1.05rem;margin-top:.6rem}
+
+/* NAME SCREEN */
+#nameScreen{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:2rem}
+.name-box{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:3rem 2rem;max-width:440px;width:100%;text-align:center;box-shadow:0 0 80px rgba(255,107,53,.2)}
+.name-box h2{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,var(--orange),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.5rem}
+.name-box p{color:var(--muted);font-size:.95rem;margin-bottom:1.5rem;line-height:1.5}
+.name-input{width:100%;padding:1rem 1.3rem;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;outline:none;transition:border .2s;text-align:center;margin-bottom:1rem}
+.name-input:focus{border-color:var(--orange)}
+.name-input::placeholder{color:var(--muted);font-weight:400}
+
+/* TABS */
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;padding:5px;margin-bottom:1.5rem}
+.tab{flex:1;padding:9px 6px;border:none;border-radius:10px;background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:500;font-size:.82rem;cursor:pointer;transition:.25s;display:flex;align-items:center;justify-content:center;gap:5px}
+.tab.active{background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;box-shadow:0 4px 18px rgba(255,107,53,.35)}
+.tab:hover:not(.active){background:rgba(255,255,255,.06);color:var(--text)}
+.sec{display:none;animation:fadeUp .35s ease}
+.sec.active{display:block}
+
+/* SCOREBAR */
+.scorebar{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.5rem}
+.chip{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:.4rem 1.2rem;font-family:'Syne',sans-serif;font-size:.9rem;font-weight:700;display:flex;align-items:center;gap:.4rem;transition:.3s;cursor:default}
+.chip span{color:var(--orange)}
+.chip.bump{animation:bump .4s ease}
+@keyframes bump{0%{transform:scale(1)}50%{transform:scale(1.2);filter:brightness(1.3)}100%{transform:scale(1)}}
+
+/* MENU */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:480px){.mode-grid{grid-template-columns:1fr}}
+.mode-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.6rem;cursor:pointer;transition:all .25s ease;position:relative;overflow:hidden}
+.mode-card:hover{border-color:var(--orange);transform:translateY(-3px);box-shadow:0 12px 40px rgba(255,107,53,.15)}
+.mode-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,107,53,.06),transparent);opacity:0;transition:.25s}
+.mode-card:hover::before{opacity:1}
+.mode-icon{font-size:2.2rem;margin-bottom:.7rem}
+.mode-card h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;margin-bottom:.3rem}
+.mode-card p{color:var(--muted);font-size:.88rem;line-height:1.4}
+
+/* PROGRESS */
+.progress-wrap{margin-bottom:1.5rem}
+.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:.5rem}
+.progress-bar{height:6px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--orange),var(--gold));transition:width .4s ease}
+
+/* QUESTION */
+.question-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2rem;margin-bottom:1.5rem}
+.q-badge{display:inline-block;background:rgba(255,107,53,.15);color:var(--orange2);border-radius:999px;padding:.2rem .8rem;font-size:.8rem;font-weight:500;margin-bottom:1rem}
+.question-text{font-family:'Syne',sans-serif;font-size:clamp(1.05rem,3vw,1.25rem);font-weight:700;line-height:1.4}
+
+/* OPTIONS */
+.options{display:grid;gap:.75rem}
+.opt{background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;padding:1rem 1.3rem;cursor:pointer;font-size:.98rem;line-height:1.4;transition:all .2s ease;text-align:left;display:flex;align-items:center;gap:.8rem;color:var(--text);font-family:'DM Sans',sans-serif}
+.opt-letter{width:28px;height:28px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;flex-shrink:0;transition:all .2s}
+.opt:hover:not(.disabled){border-color:var(--orange);background:rgba(255,107,53,.07)}
+.opt:hover:not(.disabled) .opt-letter{background:var(--orange);color:white;border-color:var(--orange)}
+.opt.correct{border-color:var(--teal);background:rgba(6,214,160,.1)}
+.opt.correct .opt-letter{background:var(--teal);color:#0f0e17;border-color:var(--teal)}
+.opt.wrong{border-color:var(--red);background:rgba(239,71,111,.1)}
+.opt.wrong .opt-letter{background:var(--red);color:white;border-color:var(--red)}
+.opt.disabled{cursor:default}
+
+/* FEEDBACK */
+.feedback{border-radius:12px;padding:1rem 1.3rem;margin-top:1rem;display:none;font-size:.95rem;line-height:1.5}
+.feedback.show{display:block;animation:fadeUp .3s ease}
+.feedback.ok{background:rgba(6,214,160,.12);border:1px solid rgba(6,214,160,.3);color:var(--teal)}
+.feedback.ko{background:rgba(239,71,111,.12);border:1px solid rgba(239,71,111,.3);color:var(--red)}
+
+/* FILL */
+.fill-input{width:100%;padding:.9rem 1.2rem;background:var(--surface2);border:1.5px solid var(--border);border-radius:12px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:1rem;outline:none;transition:border .2s}
+.fill-input:focus{border-color:var(--orange)}
+.fill-input.correct{border-color:var(--teal);background:rgba(6,214,160,.07)}
+.fill-input.wrong{border-color:var(--red);background:rgba(239,71,111,.07)}
+
+/* MATCH */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1rem}
+.match-col{display:flex;flex-direction:column;gap:.6rem}
+.match-item{background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:.8rem 1rem;cursor:pointer;font-size:.9rem;line-height:1.3;transition:all .2s;user-select:none;color:var(--text);font-family:'DM Sans',sans-serif}
+.match-item:hover:not(.matched):not(.disabled){border-color:var(--orange2)}
+.match-item.selected{border-color:var(--gold);background:rgba(255,209,102,.1)}
+.match-item.matched{border-color:var(--teal);background:rgba(6,214,160,.1);color:var(--teal);cursor:default}
+.match-item.error{border-color:var(--red);background:rgba(239,71,111,.1);animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* BUTTONS */
+.btn-next{width:100%;padding:1rem;background:linear-gradient(135deg,var(--orange),var(--orange2));color:white;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;margin-top:1rem;transition:all .2s;display:none;box-shadow:0 4px 20px rgba(255,107,53,.3)}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,107,53,.4)}
+.btn-next.show{display:block;animation:fadeUp .3s ease}
+.btn-check{width:100%;padding:1rem;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;margin-top:.75rem;transition:all .2s}
+.btn-check:hover{border-color:var(--orange)}
+
+/* RESULT */
+#result-panel{text-align:center;animation:fadeUp .5s ease}
+.result-circle{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--gold));display:flex;align-items:center;justify-content:center;margin:2rem auto 1rem;font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;box-shadow:0 0 60px rgba(255,107,53,.4)}
+#result-panel h2{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;margin-bottom:.5rem}
+#result-panel p{color:var(--muted);font-size:1rem;margin-bottom:1.5rem}
+.stars{font-size:2rem;margin:.5rem 0 1rem}
+.btn-menu{padding:.9rem 2.5rem;background:var(--surface2);border:1.5px solid var(--border);color:var(--text);border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;margin:.4rem;transition:all .2s}
+.btn-menu:hover{border-color:var(--orange)}
+.btn-primary{padding:.9rem 2.5rem;background:linear-gradient(135deg,var(--orange),var(--orange2));color:white;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;margin:.4rem;transition:all .2s;box-shadow:0 4px 20px rgba(255,107,53,.3)}
+.btn-primary:hover{transform:translateY(-2px)}
+
+/* SHOP */
+.shop-section-title{font-family:'Syne',sans-serif;font-size:1rem;color:var(--muted);margin:1.2rem 0 .6rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.75rem}
+.shop-item{background:var(--surface);border:1.5px solid var(--border);border-radius:16px;padding:1.2rem;text-align:center;cursor:pointer;transition:all .25s;position:relative}
+.shop-item:hover:not(.locked){border-color:var(--orange);transform:translateY(-3px);box-shadow:0 8px 24px rgba(255,107,53,.2)}
+.shop-item.owned{border-color:var(--teal);background:rgba(6,214,160,.05)}
+.shop-item.locked{opacity:.5;cursor:not-allowed}
+.shop-emoji{font-size:2.4rem;display:block;margin-bottom:.6rem}
+.shop-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;margin-bottom:.3rem}
+.shop-desc{font-size:.78rem;color:var(--muted);margin-bottom:.8rem;line-height:1.35}
+.shop-price{display:inline-flex;align-items:center;gap:4px;background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.25);border-radius:999px;padding:3px 10px;font-weight:700;font-size:.82rem;color:var(--gold)}
+.shop-price.owned-lbl{background:rgba(6,214,160,.1);border-color:rgba(6,214,160,.25);color:var(--teal)}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:1.2rem}
+@media(max-width:480px){.stats-grid{grid-template-columns:1fr}}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.4rem;text-align:center}
+.stat-big{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--orange),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat-label{color:var(--muted);font-size:.82rem;margin-top:4px;text-transform:uppercase;letter-spacing:.4px;font-weight:500}
+.lvl-wrap{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:1.4rem;margin-bottom:1rem}
+.lvl-head{display:flex;justify-content:space-between;font-family:'Syne',sans-serif;font-weight:700;margin-bottom:.6rem}
+.lvl-bar{height:10px;background:var(--surface2);border-radius:999px;overflow:hidden}
+.lvl-fill{height:100%;background:linear-gradient(90deg,var(--orange),var(--gold));border-radius:999px;transition:width .6s ease}
+
+/* INVENTORY */
+.inv-list{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem}
+.inv-pill{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:.4rem 1rem;font-size:.9rem;font-weight:600;display:flex;align-items:center;gap:.5rem}
+
+/* PROFILE */
+.profile-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:2rem;margin-bottom:1.2rem;text-align:center;position:relative;overflow:hidden}
+.profile-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,107,53,.06),transparent);pointer-events:none}
+.avatar-circle{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--gold));display:flex;align-items:center;justify-content:center;font-size:2.5rem;margin:0 auto 1rem;box-shadow:0 0 30px rgba(255,107,53,.3);border:3px solid rgba(255,107,53,.3)}
+.profile-name{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:.2rem}
+.profile-title-badge{display:inline-block;background:rgba(255,209,102,.15);border:1px solid rgba(255,209,102,.3);color:var(--gold);border-radius:999px;padding:.3rem 1rem;font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;margin-bottom:.5rem}
+.profile-mastery{font-size:.85rem;color:var(--muted);margin-bottom:1rem}
+.titles-grid{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.5rem;justify-content:center}
+.title-pill{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:.3rem .9rem;font-size:.8rem;font-weight:600;cursor:pointer;transition:.2s;font-family:'Syne',sans-serif}
+.title-pill:hover{border-color:var(--gold);color:var(--gold)}
+.title-pill.active{background:rgba(255,209,102,.15);border-color:var(--gold);color:var(--gold)}
+.mastery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem;margin-top:.75rem}
+.mastery-card{background:var(--surface);border:1.5px solid var(--border);border-radius:14px;padding:1rem;text-align:center;transition:.25s}
+.mastery-card.unlocked{border-color:var(--teal);background:rgba(6,214,160,.05)}
+.mastery-card.unlocked .mastery-emoji-big{filter:none;opacity:1}
+.mastery-emoji-big{font-size:2rem;display:block;margin-bottom:.4rem;filter:grayscale(1);opacity:.4;transition:.3s}
+.mastery-name{font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;margin-bottom:.2rem}
+.mastery-desc{font-size:.75rem;color:var(--muted);line-height:1.3}
+.mastery-req{font-size:.72rem;color:var(--orange2);margin-top:.4rem;font-weight:600}
+
+/* ACHIEVEMENTS */
+.achievements-list{display:flex;flex-direction:column;gap:.6rem}
+.ach-item{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:.9rem 1.1rem;display:flex;align-items:center;gap:.9rem;transition:.25s}
+.ach-item.unlocked{border-color:var(--gold);background:rgba(255,209,102,.05)}
+.ach-emoji{font-size:1.8rem;flex-shrink:0;filter:grayscale(1);opacity:.35;transition:.3s}
+.ach-item.unlocked .ach-emoji{filter:none;opacity:1}
+.ach-name{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;margin-bottom:.15rem}
+.ach-desc{font-size:.8rem;color:var(--muted)}
+.ach-title-tag{display:inline-block;background:rgba(181,107,255,.15);border:1px solid rgba(181,107,255,.3);color:var(--purple);border-radius:999px;padding:1px 8px;font-size:.72rem;font-weight:700;margin-top:.3rem}
+
+/* POWER-UP TIMER BAR */
+.powerup-active-bar{background:rgba(6,214,160,.1);border:1px solid rgba(6,214,160,.3);border-radius:12px;padding:.65rem 1rem;margin-bottom:.8rem;font-size:.88rem;display:flex;align-items:center;gap:.5rem;color:var(--teal);font-weight:600;display:none}
+.powerup-active-bar.show{display:flex}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface2);border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:10px 22px;font-weight:600;font-size:.92rem;z-index:9999;transition:.4s;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#toast.show{transform:translateX(-50%) translateY(0)}
+
+/* FLOAT */
+.floatpt{position:fixed;pointer-events:none;font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--gold);z-index:9998;animation:floatup 1.3s ease forwards}
+@keyframes floatup{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-80px) scale(1.3)}}
+
+/* CONFETTI */
+.conf{position:fixed;pointer-events:none;z-index:9996;width:9px;height:9px;border-radius:2px;animation:conffall var(--d) linear forwards}
+@keyframes conffall{0%{transform:translateY(-20px) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(720deg);opacity:0}}
+
+/* COMODÍN BANNER */
+.comodin-bar{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.25);border-radius:12px;padding:.7rem 1.1rem;margin-bottom:.8rem;font-size:.88rem;display:flex;align-items:center;gap:.5rem;color:var(--gold);font-weight:600}
+
+/* LEVEL-UP MODAL */
+#levelModal{position:fixed;inset:0;background:rgba(15,14,23,.85);z-index:9990;display:none;align-items:center;justify-content:center;padding:1rem}
+#levelModal.show{display:flex;animation:fadeUp .3s ease}
+.level-modal-box{background:var(--surface);border:1px solid rgba(255,209,102,.3);border-radius:24px;padding:2.5rem 2rem;max-width:420px;width:100%;text-align:center;box-shadow:0 0 80px rgba(255,209,102,.2)}
+.level-modal-box h2{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:.4rem}
+.level-modal-new-title{background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.3);border-radius:12px;padding:1rem;margin:1rem 0;font-family:'Syne',sans-serif;font-weight:700;color:var(--gold);font-size:1rem}
+
+/* THEORY MODAL */
+#theoryModal{position:fixed;inset:0;background:rgba(15,14,23,.85);z-index:9900;display:none;align-items:flex-start;justify-content:center;padding:1.5rem;overflow-y:auto}
+#theoryModal.show{display:flex}
+.theory-inner{background:var(--surface);border:1px solid var(--border);border-radius:20px;max-width:800px;width:100%;margin:auto;overflow:hidden}
+.theory-header{background:var(--surface2);padding:1.2rem 1.5rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);position:sticky;top:0}
+.theory-header h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem}
+.theory-body{padding:1.5rem;max-height:75vh;overflow-y:auto}
+.theory-card{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:1.2rem;margin-bottom:.8rem;cursor:pointer;transition:all .25s;border-left:3px solid var(--orange)}
+.theory-card:hover{border-color:var(--orange);transform:translateX(4px)}
+.theory-card h4{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:.3rem}
+.theory-card p{font-size:.82rem;color:var(--muted);line-height:1.4}
+.theory-detail{display:none}
+.theory-detail.show{display:block;animation:fadeUp .3s ease}
+
+/* CONTENT ELEMENTS (modal theory) */
+.sec-t{margin-bottom:1.2rem}
+.sec-title-t{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--orange2);font-weight:700;margin-bottom:.6rem;padding-bottom:.4rem;border-bottom:1px solid var(--border)}
+.def-t{background:rgba(255,107,53,.07);border-left:3px solid var(--orange);padding:.8rem 1rem;margin-bottom:.8rem;font-size:.9rem;line-height:1.65;border-radius:0 8px 8px 0}
+.def-t strong{color:var(--orange2)}
+ul.clean-t{list-style:none;display:flex;flex-direction:column;gap:6px}
+ul.clean-t li{display:flex;gap:8px;font-size:.88rem;line-height:1.6;color:var(--muted)}
+ul.clean-t li::before{content:'—';color:var(--orange);flex-shrink:0;font-weight:700}
+ul.clean-t li strong{color:var(--text)}
+.table-t{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:4px;border-radius:8px;overflow:hidden}
+.table-t th{background:var(--surface2);color:var(--text);font-weight:700;padding:8px 10px;text-align:left;border:1px solid var(--border)}
+.table-t td{padding:7px 10px;border:1px solid var(--border);color:var(--muted);vertical-align:top;line-height:1.5}
+.table-t tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+.kc-t{display:inline-block;background:rgba(255,107,53,.12);border:1px solid rgba(255,107,53,.25);padding:2px 8px;font-size:.78rem;font-weight:700;color:var(--orange2);margin:2px;border-radius:6px}
+.two-t{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+@media(max-width:500px){.two-t{grid-template-columns:1fr}}
+.box-t{background:rgba(255,255,255,.03);border:1px solid var(--border);padding:10px 12px;border-radius:10px}
+.box-t h4{font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--orange2);font-weight:700;margin-bottom:6px}
+.summary-t{background:rgba(255,107,53,.05);border:1px solid rgba(255,107,53,.15);padding:12px 14px;margin-top:12px;border-radius:10px}
+.summary-label-t{font-size:.6rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:4px;font-weight:700}
+.summary-t p{font-size:.88rem;font-style:italic;line-height:1.7;color:var(--muted)}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+/* POWER-UP XP TIMER INDICATOR */
+.xp-boost-indicator{position:fixed;top:16px;right:16px;background:rgba(6,214,160,.15);border:1px solid rgba(6,214,160,.3);border-radius:12px;padding:.5rem .9rem;font-family:'Syne',sans-serif;font-weight:700;font-size:.82rem;color:var(--teal);z-index:5000;display:none;gap:.4rem;align-items:center}
+.xp-boost-indicator.show{display:flex}
+.coins-boost-indicator{position:fixed;top:60px;right:16px;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.3);border-radius:12px;padding:.5rem .9rem;font-family:'Syne',sans-serif;font-weight:700;font-size:.82rem;color:var(--gold);z-index:5000;display:none;gap:.4rem;align-items:center}
+.coins-boost-indicator.show{display:flex}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-blob blob1"></div>
+<div class="bg-blob blob2"></div>
+<div id="toast"></div>
+
+<!-- NAME SCREEN -->
+<div id="nameScreen">
+  <div class="name-box">
+    <div style="font-size:3rem;margin-bottom:.5rem">🏙️</div>
+    <h2>¡Bienvenido!</h2>
+    <p>Antes de empezar, elige tu nombre de aventurero.<br><strong style="color:var(--orange)">No podrás cambiarlo después.</strong></p>
+    <input class="name-input" id="playerNameInput" placeholder="Tu nombre..." maxlength="20" autocomplete="off" onkeydown="if(event.key==='Enter')confirmName()">
+    <button class="btn-primary" style="width:100%" onclick="confirmName()">¡Empezar la aventura!</button>
+  </div>
+</div>
+
+<!-- BOOST INDICATORS -->
+<div class="xp-boost-indicator" id="xpBoostInd">⚡ XP x2 — <span id="xpBoostTimer">60s</span></div>
+<div class="coins-boost-indicator" id="coinsBoostInd">🪙 Monedas x2 — <span id="coinsBoostTimer">60s</span></div>
+
+<!-- LEVEL UP MODAL -->
+<div id="levelModal">
+  <div class="level-modal-box">
+    <div style="font-size:3.5rem;margin-bottom:.5rem">⭐</div>
+    <h2>¡Subiste de nivel!</h2>
+    <p style="color:var(--muted);margin:.4rem 0 0">Ahora eres <strong style="color:var(--text)">Nivel <span id="modalLevel">2</span></strong></p>
+    <div class="level-modal-new-title" id="modalNewTitle" style="display:none"></div>
+    <div id="modalMastery" style="display:none;margin:.5rem 0;color:var(--teal);font-size:.9rem"></div>
+    <button class="btn-primary" style="width:100%;margin-top:1rem" onclick="closeLevelModal()">¡Genial!</button>
+  </div>
+</div>
+
+<!-- THEORY MODAL -->
+<div id="theoryModal">
+  <div class="theory-inner">
+    <div class="theory-header">
+      <h3>📚 Teoría del tema</h3>
+      <button style="background:none;border:1px solid var(--border);color:var(--muted);padding:.3rem .8rem;border-radius:8px;cursor:pointer;font-family:'DM Sans',sans-serif" onclick="closeTheory()">✕ Cerrar</button>
+    </div>
+    <div class="theory-body" id="theoryBody"></div>
+  </div>
+</div>
+
+<div class="wrap" id="mainWrap" style="display:none">
+  <header>
+    <h1>Espacios Rurales<br>y Urbanos</h1>
+    <p>Geografía e Historia · Repasa y domina el tema</p>
+  </header>
+
+  <div class="scorebar">
+    <div class="chip" id="chipAvatar" style="cursor:pointer" onclick="showTab('profile',document.querySelector('.tab[data-tab=profile]'))">
+      <span id="hAvatar">🤩</span>
+    </div>
+    <div class="chip" id="chipCoins">🪙 <span id="hCoins">0</span></div>
+    <div class="chip" id="chipStreak">🔥 <span id="hStreak">0</span></div>
+    <div class="chip" id="chipLevel">⭐ Nv.<span id="hLevel">1</span></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" data-tab="play" onclick="showTab('play',this)">🎮 Jugar</button>
+    <button class="tab" data-tab="shop" onclick="showTab('shop',this)">🛒 Tienda</button>
+    <button class="tab" data-tab="profile" onclick="showTab('profile',this)">👤 Perfil</button>
+    <button class="tab" data-tab="stats" onclick="showTab('stats',this)">📊 Stats</button>
+    <button class="tab" data-tab="theory" onclick="openTheory()">📚 Teoría</button>
+  </div>
+
+  <!-- PLAY TAB -->
+  <div class="sec active" id="sec-play">
+    <div id="menu-panel">
+      <div class="mode-grid">
+        <div class="mode-card" onclick="startMode('test')">
+          <div class="mode-icon">🧠</div>
+          <h3>Test</h3>
+          <p>Preguntas de opción múltiple sobre todos los conceptos del tema.</p>
+        </div>
+        <div class="mode-card" onclick="startMode('fill')">
+          <div class="mode-icon">✍️</div>
+          <h3>Completa la frase</h3>
+          <p>Escribe la palabra o cifra que falta en definiciones clave.</p>
+        </div>
+        <div class="mode-card" onclick="startMode('match')">
+          <div class="mode-icon">🔗</div>
+          <h3>Empareja</h3>
+          <p>Une cada concepto con su definición correcta.</p>
+        </div>
+        <div class="mode-card" onclick="startMode('true')">
+          <div class="mode-icon">⚡</div>
+          <h3>Verdadero o Falso</h3>
+          <p>Decide rápido si cada afirmación es correcta o incorrecta.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="game-panel" style="display:none">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span id="modeLabel">Test</span>
+          <span id="qCount">1 / 10</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+      <div id="comodinBar" class="comodin-bar" style="display:none">🛡️ Tienes <span id="comodinCount">0</span> comodín(es) de racha. Pulsa para activar.</div>
+      <div id="questionArea"></div>
+      <button class="btn-next" id="btnNext" onclick="nextQuestion()">Siguiente →</button>
+    </div>
+
+    <div id="result-panel" style="display:none">
+      <div class="result-circle" id="resultScore"></div>
+      <div class="stars" id="resultStars"></div>
+      <h2 id="resultTitle"></h2>
+      <p id="resultMsg"></p>
+      <div>
+        <button class="btn-primary" onclick="restartMode()">Jugar de nuevo</button>
+        <button class="btn-menu" onclick="goMenu()">Menú</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHOP TAB -->
+  <div class="sec" id="sec-shop">
+    <div class="shop-section-title">🛡️ Comodines de racha</div>
+    <div class="shop-grid" id="shopStreakGrid"></div>
+    <div class="shop-section-title" style="margin-top:1.5rem">⚡ Power-ups de bonus</div>
+    <div class="shop-grid" id="shopPowerGrid"></div>
+    <div class="shop-section-title" style="margin-top:1.5rem">🎨 Emojis para tu avatar</div>
+    <div class="shop-grid" id="shopEmojiGrid"></div>
+  </div>
+
+  <!-- PROFILE TAB -->
+  <div class="sec" id="sec-profile">
+    <div class="profile-card">
+      <div class="avatar-circle" id="profileAvatar">🤩</div>
+      <div class="profile-name" id="profileName">Aventurero</div>
+      <div class="profile-title-badge" id="profileTitle">Novato</div>
+      <div class="profile-mastery" id="profileMastery"></div>
+      <div style="font-family:'Syne',sans-serif;font-size:.8rem;color:var(--muted);margin-bottom:.4rem;text-transform:uppercase;letter-spacing:.5px">Tus títulos</div>
+      <div class="titles-grid" id="titlesGrid"></div>
+    </div>
+
+    <div style="font-family:'Syne',sans-serif;font-weight:700;margin:1.2rem 0 .6rem;color:var(--muted)">🏆 Maestrías de área</div>
+    <div class="mastery-grid" id="masteryGrid"></div>
+
+    <div style="font-family:'Syne',sans-serif;font-weight:700;margin:1.2rem 0 .6rem;color:var(--muted)">🎖️ Logros</div>
+    <div class="achievements-list" id="achList"></div>
+  </div>
+
+  <!-- STATS TAB -->
+  <div class="sec" id="sec-stats">
+    <div class="lvl-wrap">
+      <div class="lvl-head">
+        <span>⭐ Nivel <span id="statLevel">1</span></span>
+        <span style="color:var(--muted);font-weight:400" id="statXP">0 / 100 XP</span>
+      </div>
+      <div class="lvl-bar"><div class="lvl-fill" id="lvlFill" style="width:0%"></div></div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-big" id="stAnswered">0</div><div class="stat-label">Respondidas</div></div>
+      <div class="stat-card"><div class="stat-big" id="stCorrect">0</div><div class="stat-label">Correctas</div></div>
+      <div class="stat-card"><div class="stat-big" id="stCoins">0</div><div class="stat-label">Monedas ganadas</div></div>
+      <div class="stat-card"><div class="stat-big" id="stBest">0</div><div class="stat-label">Mejor racha</div></div>
+      <div class="stat-card"><div class="stat-big" id="stTest">0</div><div class="stat-label">Tests completados</div></div>
+      <div class="stat-card"><div class="stat-big" id="stXPTotal">0</div><div class="stat-label">XP total</div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// PREGUNTAS DEL TEMA
+// ════════════════════════════════════════════
+const TEST_QS = [
+  {q:"¿Qué es el poblamiento?",opts:["El conjunto de edificios de una ciudad","La forma en que las personas ocupan el territorio","El número de habitantes de un núcleo","La densidad de población de una zona"],a:1,exp:"El poblamiento es la forma en que las personas ocupan el territorio y da lugar al espacio urbano y al espacio rural.",area:'rural'},
+  {q:"Según los criterios habituales, ¿qué tamaño separa lo rural de lo urbano?",opts:["10 000 hab.","50 000 hab.","30 000 hab.","100 000 hab."],a:2,exp:"El criterio más usado es 30 000 habitantes: menos es rural, más es urbano.",area:'rural'},
+  {q:"¿Cuál es la densidad mínima para considerar un espacio urbano?",opts:["Más de 50 hab/km²","Más de 100 hab/km²","Más de 200 hab/km²","Más de 500 hab/km²"],a:1,exp:"La densidad de más de 100 hab/km² es uno de los criterios del espacio urbano.",area:'rural'},
+  {q:"¿Qué sector económico predomina en el espacio rural?",opts:["Sector terciario","Sector secundario","Sector primario","Sector cuaternario"],a:2,exp:"El espacio rural se caracteriza por el sector primario: agricultura, ganadería, pesca.",area:'rural'},
+  {q:"¿Cuál de estas razones explica que las diferencias rural-urbano se reduzcan hoy?",opts:["El crecimiento de la minería","El teletrabajo y mejoras en el transporte","El aumento de la natalidad rural","La reducción de la industria"],a:1,exp:"El teletrabajo y las mejoras en transporte permiten vivir en entornos rurales y trabajar para empresas urbanas.",area:'rural'},
+  {q:"¿Qué son los flujos pendulantes?",opts:["Migraciones permanentes campo-ciudad","Movimiento diario entre el lugar de residencia y de trabajo","Intercambios de productos agrícolas","Corrientes migratorias internacionales"],a:1,exp:"Los flujos pendulantes son desplazamientos cotidianos casa-trabajo que se producen en ambas direcciones.",area:'flujos'},
+  {q:"¿Cuál de estas no es una aportación del campo a la ciudad?",opts:["Agua y energía","Mano de obra","Planificación urbanística","Espacios de ocio y descanso"],a:2,exp:"La planificación urbanística es una función propia de la ciudad, no del campo.",area:'flujos'},
+  {q:"El poblamiento concentrado es típico de:",opts:["Galicia y Asturias","El norte peninsular en general","Andalucía, La Mancha y Levante","Todo el litoral mediterráneo"],a:2,exp:"El poblamiento concentrado (núcleos con calles y plazas) es típico del sur, interior y Levante peninsular.",area:'rural'},
+  {q:"¿Cómo se llama el hábitat rural con viviendas muy alejadas y dispersas (masías, cortijos)?",opts:["Poblamiento concentrado","Poblamiento disperso","Poblamiento aislado","Metrópolis"],a:2,exp:"El poblamiento aislado tiene viviendas muy separadas entre sí, como masías, cortijos o caseríos.",area:'rural'},
+  {q:"¿En qué periodo histórico surgieron las primeras ciudades?",opts:["Revolución Industrial","Revolución Neolítica","Edad Media","Edad Moderna"],a:1,exp:"Las primeras ciudades surgieron con la Revolución Neolítica, cuando los excedentes agrícolas permitieron el comercio.",area:'ciudades'},
+  {q:"¿Qué caracterizaba a las ciudades medievales?",opts:["Plano en cuadrícula y grandes avenidas","Calles estrechas, murallas y plazas con catedral","Zonas industriales en el centro","Grandes ensanches residenciales"],a:1,exp:"Las ciudades medievales eran amuralladas, con calles estrechas y sinuosas articuladas en torno a la catedral o mezquita.",area:'ciudades'},
+  {q:"¿Qué nombre recibe el barrio residencial de clase burguesa del siglo XIX con plano en cuadrícula?",opts:["Gueto","Ensanche","Medina","Arrabal"],a:1,exp:"Los ensanches eran barrios planificados con calles en cuadrícula donde residía la burguesía, alejados de las fábricas.",area:'ciudades'},
+  {q:"¿Qué es la deslocalización?",opts:["El traslado de fábricas al centro de la ciudad","La concentración de servicios en el casco histórico","El traslado de la producción a países con menores costes","El proceso de urbanización rápida"],a:2,exp:"La deslocalización es el traslado de la producción industrial a países con menores costes laborales.",area:'ciudades'},
+  {q:"¿Cuántas funciones principales tienen las ciudades?",opts:["2","3","4","6"],a:2,exp:"Las cuatro funciones son: comercial, industrial, política-administrativa y cultural.",area:'funciones'},
+  {q:"¿Qué trama urbana tienen las ciudades planificadas coloniales y los ensanches del XIX?",opts:["Irregular","Radiocéntrica","En cuadrícula (damero)","Circular"],a:2,exp:"La trama en cuadrícula (damero) tiene calles paralelas y perpendiculares formando manzanas regulares.",area:'funciones'},
+  {q:"¿Qué trama urbana parte de un núcleo central cortado por anillos concéntricos?",opts:["Irregular","Radiocéntrica","En cuadrícula","Lineal"],a:1,exp:"La trama radiocéntrica tiene calles que salen de un núcleo central (plaza emblemática) cortadas por anillos.",area:'funciones'},
+  {q:"¿Qué es una megalópolis?",opts:["Cualquier capital de un país","Una ciudad con más de 1 millón de habitantes","Una aglomeración urbana con más de 10 millones de habitantes","Una ciudad con función industrial principal"],a:2,exp:"Las megalópolis son aglomeraciones de más de 10 millones de habitantes. Se forman cuando ciudades crecen y absorben núcleos cercanos.",area:'jerarquia'},
+  {q:"¿Qué porcentaje de la población europea vive en núcleos urbanos?",opts:["Cerca del 40%","Cerca del 60%","Cerca del 80%","Cerca del 95%"],a:2,exp:"Europa tiene cerca del 80% de su población en núcleos urbanos.",area:'jerarquia'},
+  {q:"¿Qué es la dorsal europea?",opts:["El eje de ciudades desde Londres hasta Milán","El litoral mediterráneo europeo","El corredor París-Madrid","Las ciudades ribereñas del Danubio"],a:0,exp:"La dorsal europea es el espacio más urbanizado, que va de Londres a Milán. Incluye el triángulo de oro Londres-París-Colonia.",area:'jerarquia'},
+  {q:"¿Cuáles son las metrópolis nacionales de España?",opts:["Sevilla y Valencia","Madrid y Barcelona","Bilbao y Zaragoza","Madrid y Valencia"],a:1,exp:"Madrid y Barcelona son las metrópolis nacionales españolas, con más de 3 millones de habitantes.",area:'jerarquia'},
+  {q:"¿Cuál es la principal causa del rápido crecimiento urbano en países en desarrollo?",opts:["La inmigración europea","La alta natalidad y el éxodo rural","La industrialización avanzada","La planificación urbanística"],a:1,exp:"La alta natalidad y el éxodo rural explican el rápido y desordenado crecimiento de las ciudades en los países menos desarrollados.",area:'problemas'},
+  {q:"¿Qué es la gentrificación?",opts:["La despoblación de barrios periféricos","La subida del precio del centro que desplaza a los residentes habituales por hoteles y apartamentos turísticos","La segregación de inmigrantes en barrios marginales","El desarrollo industrial de los cascos históricos"],a:1,exp:"La gentrificación es el proceso por el cual el precio del centro sube tanto que los vecinos son desplazados por usos turísticos y comerciales.",area:'problemas'},
+  {q:"¿Cuántos kg de residuos urbanos por habitante y año se generan en España según el INE?",opts:["250 kg","485 kg","650 kg","120 kg"],a:1,exp:"Según el INE, en España se generan 485 kg de residuos urbanos por habitante y año.",area:'problemas'},
+  {q:"¿Qué porcentaje de la población mundial vivirá en ciudades en 2030?",opts:["Más del 40%","Más del 50%","Más del 60%","Más del 75%"],a:2,exp:"Se estima que en 2030 más del 60% de la población mundial vivirá en ciudades.",area:'problemas'},
+];
+
+const FILL_QS = [
+  {q:"El poblamiento es la forma en que las personas ocupan el ___.",a:"territorio"},
+  {q:"Un núcleo de menos de 30 000 hab. y densidad menor de 100 hab/km² es considerado espacio ___.",a:"rural"},
+  {q:"El sector ___ predomina en el espacio rural (agricultura, ganadería, pesca).",a:"primario",alt:["sector primario"]},
+  {q:"Las masías y cortijos son ejemplos de poblamiento ___.",a:"aislado"},
+  {q:"El poblamiento ___ agrupa la población en núcleos con calles y plazas, típico de Andalucía.",a:"concentrado"},
+  {q:"Las ciudades surgieron con los excedentes agrícolas de la Revolución ___.",a:"Neolítica",alt:["neolítica","neolitica","Neolitica"]},
+  {q:"Los barrios residenciales de la burguesía del siglo XIX con plano en cuadrícula se llaman ___.",a:"ensanches",alt:["ensanche"]},
+  {q:"El traslado de la producción a países con menores costes se llama ___.",a:"deslocalización",alt:["deslocalizacion","deslocalización"]},
+  {q:"La trama urbana con calles que salen de un núcleo central cortadas por anillos se llama ___.",a:"radiocéntrica",alt:["radiocentrica","radiocéntrica"]},
+  {q:"Una megalópolis tiene más de ___ millones de habitantes.",a:"10",alt:["diez","10 millones"]},
+  {q:"La dorsal europea va desde Londres hasta ___.",a:"Milán",alt:["milan","Milán"]},
+  {q:"Las metrópolis nacionales de España son Madrid y ___.",a:"Barcelona",alt:["barcelona"]},
+  {q:"El ___ % de la población europea vive en núcleos urbanos.",a:"80",alt:["80%","ochenta"]},
+  {q:"El proceso por el que el precio del centro sube y desplaza a los vecinos por hoteles y apartamentos turísticos se llama ___.",a:"gentrificación",alt:["gentrificacion","gentrificación"]},
+  {q:"El movimiento diario entre el lugar de residencia y el de trabajo se llama flujo ___.",a:"pendulante",alt:["pendular"]},
+];
+
+const MATCH_SETS = [
+  {title:"Espacio rural y urbano",area:'rural',pairs:[
+    {term:"Poblamiento",def:"Forma en que las personas ocupan el territorio"},
+    {term:"Espacio rural",def:"< 30 000 hab., sector primario"},
+    {term:"Espacio urbano",def:"Alta densidad, sector terciario"},
+    {term:"Teletrabajo",def:"Reduce diferencias rural-urbano"},
+    {term:"Flujos pendulantes",def:"Desplazamiento diario casa-trabajo"},
+    {term:"Poblamiento concentrado",def:"Núcleos con calles y plazas, típico del sur"},
+  ]},
+  {title:"Historia y morfología urbana",area:'ciudades',pairs:[
+    {term:"Revolución Neolítica",def:"Origen de las primeras ciudades"},
+    {term:"Ensanche",def:"Barrio burgués del XIX, plano en cuadrícula"},
+    {term:"Deslocalización",def:"Traslado productivo a países más baratos"},
+    {term:"Trama irregular",def:"Calles estrechas y sinuosas, ciudades medievales"},
+    {term:"Trama radiocéntrica",def:"Calles desde núcleo central con anillos"},
+    {term:"Megalópolis",def:"Aglomeración de más de 10 millones de hab."},
+  ]},
+  {title:"Jerarquía y problemas urbanos",area:'jerarquia',pairs:[
+    {term:"Dorsal europea",def:"Eje urbanizado Londres-Milán"},
+    {term:"Madrid y Barcelona",def:"Metrópolis nacionales españolas"},
+    {term:"Gentrificación",def:"Subida de precios desplaza a vecinos del centro"},
+    {term:"Éxodo rural",def:"Migración del campo a la ciudad"},
+    {term:"Triángulo de oro",def:"Londres–París–Colonia"},
+    {term:"Segregación",def:"Concentración de inmigrantes en guetos"},
+  ]},
+];
+
+const TF_QS = [
+  {q:"El espacio rural se caracteriza por densidades superiores a 100 hab/km².",a:false,exp:"Falso. La densidad rural es INFERIOR a 100 hab/km². La alta densidad es característica del espacio urbano.",area:'rural'},
+  {q:"El teletrabajo ha contribuido a reducir las diferencias entre el espacio rural y el urbano.",a:true,exp:"Correcto. El teletrabajo permite trabajar para empresas urbanas desde cualquier lugar, incluido el entorno rural.",area:'rural'},
+  {q:"El poblamiento disperso es típico del norte de España (Galicia, Asturias, Cantabria).",a:true,exp:"Correcto. El norte peninsular es famoso por su poblamiento disperso en pequeños núcleos.",area:'rural'},
+  {q:"La trama en cuadrícula es la más común en los cascos históricos medievales.",a:false,exp:"Falso. Los cascos históricos medievales tienen trama irregular (calles estrechas y sinuosas). La cuadrícula es propia de los ensanches del XIX.",area:'funciones'},
+  {q:"Las primeras ciudades surgieron como consecuencia de la Revolución Industrial.",a:false,exp:"Falso. Las primeras ciudades surgieron con la Revolución Neolítica, miles de años antes de la Industrial.",area:'ciudades'},
+  {q:"Los ensanches eran barrios planificados para la clase burguesa con calles en cuadrícula.",a:true,exp:"Correcto. Los ensanches del siglo XIX se construyeron fuera de las murallas para alojar a la burguesía.",area:'ciudades'},
+  {q:"La deslocalización consiste en trasladar la producción a países con menores costes laborales.",a:true,exp:"Correcto. Es el traslado de la producción industrial a países más baratos, proceso típico de las ciudades posindustriales.",area:'ciudades'},
+  {q:"La trama radiocéntrica tiene calles paralelas que forman una cuadrícula.",a:false,exp:"Falso. Eso es la trama en cuadrícula (damero). La radiocéntrica tiene calles que parten de un núcleo central cortadas por anillos.",area:'funciones'},
+  {q:"Una megalópolis tiene más de 10 millones de habitantes.",a:true,exp:"Correcto. Las megalópolis superan los 10 millones de habitantes y se forman cuando las ciudades absorben núcleos próximos.",area:'jerarquia'},
+  {q:"Cerca del 80% de la población europea vive en núcleos urbanos.",a:true,exp:"Correcto. Europa es uno de los continentes más urbanizados, con cerca del 80% de su población en ciudades.",area:'jerarquia'},
+  {q:"La dorsal europea incluye el triángulo de oro París-Berlín-Roma.",a:false,exp:"Falso. El triángulo de oro es Londres-París-Colonia, dentro de la dorsal que va de Londres a Milán.",area:'jerarquia'},
+  {q:"Madrid y Barcelona son las únicas metrópolis regionales de España.",a:false,exp:"Falso. Madrid y Barcelona son metrópolis NACIONALES. Las metrópolis regionales incluyen Valencia, Sevilla, Bilbao, Zaragoza, etc.",area:'jerarquia'},
+  {q:"La gentrificación implica el desplazamiento de residentes habituales del centro por usos turísticos y comerciales.",a:true,exp:"Correcto. La subida de precios expulsa al comercio tradicional y a los vecinos, que son sustituidos por hoteles y apartamentos turísticos.",area:'problemas'},
+  {q:"El éxodo rural en países en desarrollo contribuye al crecimiento desordenado de las ciudades.",a:true,exp:"Correcto. La llegada masiva del campo a la ciudad genera barriadas sin servicios, desempleo e insalubridad.",area:'problemas'},
+  {q:"El 75% del consumo mundial de recursos se produce en las ciudades.",a:true,exp:"Correcto. Las ciudades son altamente consumidoras de recursos naturales, lo que supone uno de sus principales problemas ambientales.",area:'problemas'},
+];
+
+// ════════════════════════════════════════════
+// TIENDA — COMODINES (ordenados por precio)
+// ════════════════════════════════════════════
+const STREAK_ITEMS = [
+  {id:'shield_basic',emoji:'🛡️',name:'Escudo',desc:'Comodín básico. Protege tu racha una vez.',price:80,type:'streak',count:1},
+];
+
+// ════════════════════════════════════════════
+// TIENDA — POWER-UPS (bonus, ordenados por precio)
+// ════════════════════════════════════════════
+const POWER_ITEMS = [
+  {id:'coins_boost',emoji:'🪙',name:'Lluvia de monedas',desc:'Duplica las monedas ganadas durante 1 minuto.',price:150,type:'coins_boost',duration:60},
+  {id:'xp_boost',emoji:'⚡',name:'Impulso XP',desc:'Duplica la experiencia ganada durante 1 minuto.',price:250,type:'xp_boost',duration:60},
+  {id:'level_jump',emoji:'🚀',name:'Salto de nivel',desc:'¡Te da un nivel completo de golpe! Solo para valientes.',price:2000,type:'level_jump',count:1},
+];
+
+const EMOJI_ITEMS = [
+  {id:'e_wow',emoji:'🤩',name:'Emocionado',desc:'Emoji por defecto.',price:0},
+  {id:'e_fire',emoji:'🔥',name:'En llamas',desc:'Para rachas ardientes.',price:250},
+  {id:'e_party',emoji:'🥳',name:'Fiesta',desc:'Cada acierto es una celebración.',price:400},
+  {id:'e_brain',emoji:'🧠',name:'Cerebro',desc:'Para mentes brillantes.',price:600},
+  {id:'e_crown',emoji:'👑',name:'Corona',desc:'El conocimiento es poder.',price:1000},
+  {id:'e_rocket',emoji:'🚀',name:'Cohete',desc:'Sin límites.',price:1500},
+];
+
+// ════════════════════════════════════════════
+// TÍTULOS POR NIVEL
+// ════════════════════════════════════════════
+const LEVEL_TITLES = [
+  {level:1,title:'Novato'},
+  {level:2,title:'Explorador'},
+  {level:3,title:'Estudiante'},
+  {level:4,title:'Geógrafo Jr.'},
+  {level:5,title:'Urbanista'},
+  {level:7,title:'Analista Rural'},
+  {level:10,title:'Experto Territorial'},
+  {level:15,title:'Maestro del Espacio'},
+  {level:20,title:'Geógrafo Supremo'},
+];
+
+// ════════════════════════════════════════════
+// MAESTRÍAS POR ÁREA
+// ════════════════════════════════════════════
+const MASTERY_AREAS = [
+  {id:'rural',emoji:'🌾',name:'Espacio Rural',desc:'Dominas los tipos de poblamiento y sus características.',req:5,title:'Experto Rural'},
+  {id:'flujos',emoji:'🔄',name:'Flujos Territoriales',desc:'Conoces los intercambios rural-urbanos.',req:3,title:'Enlace Rural-Urbano'},
+  {id:'ciudades',emoji:'🏙️',name:'Historia Urbana',desc:'Dominas la evolución de las ciudades.',req:5,title:'Historiador Urbano'},
+  {id:'funciones',emoji:'🗺️',name:'Morfología Urbana',desc:'Dominas tramas y funciones urbanas.',req:4,title:'Morfólogo Urbano'},
+  {id:'jerarquia',emoji:'🌍',name:'Jerarquía Urbana',desc:'Conoces los sistemas de ciudades.',req:5,title:'Planificador Global'},
+  {id:'problemas',emoji:'⚠️',name:'Retos Urbanos',desc:'Dominas los problemas de las ciudades.',req:4,title:'Activista Urbano'},
+];
+
+// ════════════════════════════════════════════
+// LOGROS
+// ════════════════════════════════════════════
+const ACHIEVEMENTS = [
+  {id:'first_correct',emoji:'✨',name:'¡Primera respuesta!',desc:'Acierta tu primera pregunta.',check:s=>s.totalCorrect>=1,title:'Debutante'},
+  {id:'streak_5',emoji:'🔥',name:'Racha de fuego',desc:'Consigue una racha de 5 respuestas seguidas.',check:s=>s.bestStreak>=5,title:'Tenaz'},
+  {id:'streak_10',emoji:'⚡',name:'Imparable',desc:'Consigue una racha de 10 respuestas seguidas.',check:s=>s.bestStreak>=10,title:'Imparable'},
+  {id:'coins_500',emoji:'💰',name:'Ahorrador',desc:'Acumula 500 monedas en total.',check:s=>s.totalCoins>=500,title:'Economista'},
+  {id:'coins_2000',emoji:'💎',name:'Rico en saber',desc:'Acumula 2000 monedas en total.',check:s=>s.totalCoins>=2000,title:'Capitalista del Saber'},
+  {id:'correct_50',emoji:'🎯',name:'Precisión',desc:'Acierta 50 preguntas en total.',check:s=>s.totalCorrect>=50,title:'Certero'},
+  {id:'correct_100',emoji:'🏆',name:'Centenario',desc:'Acierta 100 preguntas en total.',check:s=>s.totalCorrect>=100,title:'Centurión'},
+  {id:'level_5',emoji:'⭐',name:'Nivel 5',desc:'Alcanza el nivel 5.',check:s=>s.level>=5,title:'Prometedor'},
+  {id:'level_10',emoji:'🌟',name:'Nivel 10',desc:'Alcanza el nivel 10.',check:s=>s.level>=10,title:'Brillante'},
+  {id:'all_mastery',emoji:'👑',name:'Maestro completo',desc:'Desbloquea todas las maestrías de área.',check:s=>MASTERY_AREAS.every(m=>s.masteryCorrect[m.id]>=m.req),title:'Maestro del Territorio'},
+  {id:'tests_5',emoji:'📚',name:'Estudioso',desc:'Completa 5 rondas de juego.',check:s=>s.testsCompleted>=5,title:'Aplicado'},
+];
+
+// ════════════════════════════════════════════
+// ESTADO Y PERSISTENCIA
+// ════════════════════════════════════════════
+function defaultState(){
+  return {
+    playerName:'',
+    coins:0,streak:0,bestStreak:0,
+    totalAnswered:0,totalCorrect:0,totalCoins:0,
+    level:1,xp:0,xpTotal:0,
+    inventory:[],
+    ownedEmojis:['e_wow'],activeEmoji:'e_wow',
+    unlockedTitles:['Novato'],activeTitle:'Novato',
+    masteryCorrect:{rural:0,flujos:0,ciudades:0,funciones:0,jerarquia:0,problemas:0},
+    unlockedMasteries:[],
+    unlockedAchievements:[],
+    testsCompleted:0,
+    xpBoostEnd:0,
+    coinsBoostEnd:0,
+  };
+}
+function loadState(){
+  try{const s=localStorage.getItem('espacios_state_v2');return s?{...defaultState(),...JSON.parse(s)}:defaultState();}
+  catch(e){return defaultState();}
+}
+function saveState(){localStorage.setItem('espacios_state_v2',JSON.stringify(S));}
+let S = loadState();
+
+// ════════════════════════════════════════════
+// NOMBRE DE JUGADOR
+// ════════════════════════════════════════════
+function confirmName(){
+  const val=document.getElementById('playerNameInput').value.trim();
+  if(!val){showToast('❌ Escribe tu nombre');return;}
+  S.playerName=val;
+  saveState();
+  document.getElementById('nameScreen').style.display='none';
+  document.getElementById('mainWrap').style.display='block';
+  updateHeader();
+}
+
+// Mostrar pantalla apropiada al cargar
+window.addEventListener('load',()=>{
+  if(S.playerName){
+    document.getElementById('nameScreen').style.display='none';
+    document.getElementById('mainWrap').style.display='block';
+    updateHeader();
+    checkBoostTimers();
+  }
+});
+
+// ════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════
+function showTab(name,el){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('sec-'+name).classList.add('active');
+  if(el) el.classList.add('active');
+  if(name==='shop')renderShop();
+  if(name==='stats')renderStats();
+  if(name==='profile')renderProfile();
+}
+
+// ════════════════════════════════════════════
+// HEADER
+// ════════════════════════════════════════════
+function updateHeader(){
+  const eObj=EMOJI_ITEMS.find(e=>e.id===S.activeEmoji)||EMOJI_ITEMS[0];
+  document.getElementById('hAvatar').textContent=eObj.emoji;
+  document.getElementById('hCoins').textContent=S.coins;
+  document.getElementById('hStreak').textContent=S.streak;
+  document.getElementById('hLevel').textContent=S.level;
+  ['chipCoins','chipStreak','chipLevel'].forEach(id=>{
+    const el=document.getElementById(id);
+    el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');
+  });
+}
+
+// ════════════════════════════════════════════
+// BOOST TIMERS
+// ════════════════════════════════════════════
+let boostInterval=null;
+function checkBoostTimers(){
+  if(boostInterval) clearInterval(boostInterval);
+  boostInterval=setInterval(()=>{
+    const now=Date.now();
+    const xpLeft=Math.max(0,Math.ceil((S.xpBoostEnd-now)/1000));
+    const coinsLeft=Math.max(0,Math.ceil((S.coinsBoostEnd-now)/1000));
+    const xpInd=document.getElementById('xpBoostInd');
+    const coinsInd=document.getElementById('coinsBoostInd');
+    if(xpLeft>0){xpInd.classList.add('show');document.getElementById('xpBoostTimer').textContent=xpLeft+'s';}
+    else xpInd.classList.remove('show');
+    if(coinsLeft>0){coinsInd.classList.add('show');document.getElementById('coinsBoostTimer').textContent=coinsLeft+'s';}
+    else coinsInd.classList.remove('show');
+  },500);
+}
+
+function isXPBoostActive(){return Date.now()<S.xpBoostEnd;}
+function isCoinsBoostActive(){return Date.now()<S.coinsBoostEnd;}
+
+// ════════════════════════════════════════════
+// MODO DE JUEGO
+// ════════════════════════════════════════════
+let currentMode='',questions=[],qIndex=0,score=0,answered=false,matchState={};
+
+function startMode(mode){
+  currentMode=mode;qIndex=0;score=0;answered=false;
+  document.getElementById('menu-panel').style.display='none';
+  document.getElementById('result-panel').style.display='none';
+  document.getElementById('game-panel').style.display='block';
+  const labels={test:'Test',fill:'Completa la frase',match:'Empareja',true:'Verdadero o Falso'};
+  document.getElementById('modeLabel').textContent=labels[mode];
+  if(mode==='test') questions=shuffle([...TEST_QS]).slice(0,10);
+  else if(mode==='fill') questions=shuffle([...FILL_QS]);
+  else if(mode==='match') questions=shuffle([...MATCH_SETS]);
+  else if(mode==='true') questions=shuffle([...TF_QS]).slice(0,12);
+  renderQuestion();
+}
+
+function goMenu(){
+  document.getElementById('game-panel').style.display='none';
+  document.getElementById('result-panel').style.display='none';
+  document.getElementById('menu-panel').style.display='block';
+}
+
+function restartMode(){startMode(currentMode);}
+
+// ════════════════════════════════════════════
+// COMODÍN DE RACHA
+// ════════════════════════════════════════════
+function getStreakComodinCount(){return S.inventory.filter(i=>STREAK_ITEMS.find(f=>f.id===i)).length;}
+function updateComodinBar(){
+  const n=getStreakComodinCount();
+  const bar=document.getElementById('comodinBar');
+  if(n>0){bar.style.display='flex';document.getElementById('comodinCount').textContent=n;bar.onclick=useComodin;bar.style.cursor='pointer';}
+  else{bar.style.display='none';}
+}
+let comodinUsedThisQ=false;
+function useComodin(){
+  if(comodinUsedThisQ||answered) return;
+  const idx=S.inventory.findIndex(i=>STREAK_ITEMS.find(f=>f.id===i));
+  if(idx===-1) return;
+  const item=STREAK_ITEMS.find(f=>f.id===S.inventory[idx]);
+  S.inventory.splice(idx,1);
+  saveState();
+  comodinUsedThisQ=true;
+  updateComodinBar();
+  showToast(`${item.emoji} Comodín activado. ¡Tu racha está protegida!`);
+  document.getElementById('comodinBar').style.display='none';
+}
+
+// ════════════════════════════════════════════
+// RENDERIZAR PREGUNTA
+// ════════════════════════════════════════════
+function renderQuestion(){
+  answered=false;comodinUsedThisQ=false;
+  const total=questions.length;
+  document.getElementById('qCount').textContent=`${qIndex+1} / ${total}`;
+  document.getElementById('progressFill').style.width=`${(qIndex/total)*100}%`;
+  document.getElementById('btnNext').classList.remove('show');
+  updateComodinBar();
+  const area=document.getElementById('questionArea');
+  if(currentMode==='test') renderTest(area);
+  else if(currentMode==='fill') renderFill(area);
+  else if(currentMode==='match') renderMatch(area);
+  else if(currentMode==='true') renderTrue(area);
+}
+
+// ── TEST ──
+function renderTest(area){
+  const q=questions[qIndex];
+  const letters=['A','B','C','D'];
+  const idxArr=[0,1,2,3];
+  const shuffled=shuffle([...idxArr]);
+  const newCorrect=shuffled.indexOf(q.a);
+  area.innerHTML=`
+    <div class="question-card">
+      <div class="q-badge">Pregunta ${qIndex+1}</div>
+      <div class="question-text">${q.q}</div>
+    </div>
+    <div class="options">
+      ${shuffled.map((origIdx,i)=>`
+        <button class="opt" onclick="answerTest(${i},${newCorrect})" id="opt${i}">
+          <span class="opt-letter">${letters[i]}</span>${q.opts[origIdx]}
+        </button>`).join('')}
+    </div>
+    <div class="feedback" id="feedback"></div>`;
+}
+
+function answerTest(chosen,correct){
+  if(answered) return;
+  answered=true;
+  const q=questions[qIndex];
+  document.querySelectorAll('.opt').forEach(o=>o.classList.add('disabled'));
+  const fb=document.getElementById('feedback');
+  if(chosen===correct){
+    document.getElementById(`opt${chosen}`).classList.add('correct');
+    fb.className='feedback show ok';
+    fb.innerHTML=`✅ <strong>¡Correcto!</strong> ${q.exp}`;
+    onCorrect(q.area||null);
+  } else {
+    document.getElementById(`opt${chosen}`).classList.add('wrong');
+    document.getElementById(`opt${correct}`).classList.add('correct');
+    fb.className='feedback show ko';
+    fb.innerHTML=`❌ <strong>Incorrecto.</strong> ${q.exp}`;
+    onWrong();
+  }
+  document.getElementById('btnNext').classList.add('show');
+}
+
+// ── FILL ──
+function renderFill(area){
+  const q=questions[qIndex];
+  area.innerHTML=`
+    <div class="question-card">
+      <div class="q-badge">Completa</div>
+      <div class="question-text">${q.q}</div>
+    </div>
+    <div style="margin-top:1rem">
+      <input class="fill-input" id="fillInput" placeholder="Escribe tu respuesta..." autocomplete="off"
+        onkeydown="if(event.key==='Enter')checkFill()">
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <button class="btn-check" onclick="checkFill()" style="margin-top:.75rem">Comprobar</button>`;
+  setTimeout(()=>document.getElementById('fillInput').focus(),100);
+}
+
+function checkFill(){
+  if(answered) return;
+  const q=questions[qIndex];
+  const val=document.getElementById('fillInput').value.trim().toLowerCase();
+  const correct=[q.a.toLowerCase(),...(q.alt||[]).map(x=>x.toLowerCase())];
+  const fb=document.getElementById('feedback');
+  answered=true;
+  document.getElementById('fillInput').disabled=true;
+  if(correct.includes(val)){
+    document.getElementById('fillInput').classList.add('correct');
+    fb.className='feedback show ok';
+    fb.innerHTML=`✅ <strong>¡Correcto!</strong>`;
+    onCorrect(q.area||null);
+  } else {
+    document.getElementById('fillInput').classList.add('wrong');
+    fb.className='feedback show ko';
+    fb.innerHTML=`❌ <strong>Respuesta correcta:</strong> <strong>${q.a}</strong>`;
+    onWrong();
+  }
+  document.querySelector('.btn-check').style.display='none';
+  document.getElementById('btnNext').classList.add('show');
+}
+
+// ── MATCH ──
+function renderMatch(area){
+  const set=questions[qIndex];
+  const pairs=shuffle([...set.pairs]);
+  const terms=pairs.map(p=>p.term);
+  const defs=shuffle(pairs.map(p=>p.def));
+  matchState={pairs,terms,defs,selected:null,side:null,matched:new Set(),errors:0,area:set.area||null};
+  area.innerHTML=`
+    <div class="question-card">
+      <div class="q-badge">Empareja — ${set.title}</div>
+      <div class="question-text">Selecciona un concepto y luego su definición</div>
+    </div>
+    <div class="match-grid">
+      <div class="match-col" id="colTerms">
+        ${terms.map((t,i)=>`<div class="match-item" id="term${i}" onclick="selectMatch('term',${i})">${t}</div>`).join('')}
+      </div>
+      <div class="match-col" id="colDefs">
+        ${defs.map((d,i)=>`<div class="match-item" id="def${i}" onclick="selectMatch('def',${i})">${d}</div>`).join('')}
+      </div>
+    </div>
+    <div class="feedback" id="feedback"></div>`;
+}
+
+function selectMatch(side,idx){
+  const ms=matchState;
+  const el=document.getElementById(`${side}${idx}`);
+  if(el.classList.contains('matched')) return;
+  if(ms.side===null){
+    ms.selected=idx;ms.side=side;
+    document.querySelectorAll('.match-item').forEach(e=>e.classList.remove('selected'));
+    el.classList.add('selected');
+  } else {
+    if(ms.side===side){
+      document.querySelectorAll('.match-item').forEach(e=>e.classList.remove('selected'));
+      ms.selected=idx;ms.side=side;el.classList.add('selected');return;
+    }
+    const termIdx=side==='def'?ms.selected:idx;
+    const defIdx=side==='def'?idx:ms.selected;
+    const term=ms.terms[termIdx];
+    const def=ms.defs[defIdx];
+    const ok=ms.pairs.find(p=>p.term===term)?.def===def;
+    if(ok){
+      document.getElementById(`term${termIdx}`).classList.add('matched');
+      document.getElementById(`def${defIdx}`).classList.add('matched');
+      ms.matched.add(term);
+      if(ms.matched.size===ms.pairs.length){
+        const fb=document.getElementById('feedback');
+        fb.className='feedback show ok';
+        fb.innerHTML=`✅ <strong>¡Todos emparejados!</strong> ${ms.errors===0?'Sin errores. ¡Perfecto!':ms.errors+' error(es).'}`;
+        score++;
+        const base=ms.errors===0?15:8;
+        const pts=isCoinsBoostActive()?base*2:base;
+        S.coins+=pts;S.totalCoins+=pts;
+        gainXP(ms.errors===0?20:10,ms.area);
+        saveState();updateHeader();
+        floatPts('+'+pts+' 🪙');
+        document.getElementById('btnNext').classList.add('show');
+      }
+    } else {
+      ms.errors++;
+      if(!comodinUsedThisQ){S.streak=0;saveState();updateHeader();}
+      const tEl=document.getElementById(`term${termIdx}`);
+      const dEl=document.getElementById(`def${defIdx}`);
+      tEl.classList.add('error');dEl.classList.add('error');
+      setTimeout(()=>{tEl.classList.remove('error','selected');dEl.classList.remove('error','selected');},500);
+    }
+    ms.selected=null;ms.side=null;
+    document.querySelectorAll('.match-item:not(.matched)').forEach(e=>e.classList.remove('selected'));
+  }
+}
+
+// ── TRUE/FALSE ──
+function renderTrue(area){
+  const q=questions[qIndex];
+  area.innerHTML=`
+    <div class="question-card">
+      <div class="q-badge">Verdadero o Falso</div>
+      <div class="question-text">${q.q}</div>
+    </div>
+    <div class="options">
+      <button class="opt" onclick="answerTrue(true)" id="optT"><span class="opt-letter">V</span>Verdadero</button>
+      <button class="opt" onclick="answerTrue(false)" id="optF"><span class="opt-letter">F</span>Falso</button>
+    </div>
+    <div class="feedback" id="feedback"></div>`;
+}
+
+function answerTrue(val){
+  if(answered) return;
+  answered=true;
+  const q=questions[qIndex];
+  document.querySelectorAll('.opt').forEach(o=>o.classList.add('disabled'));
+  const chosen=val?'optT':'optF';
+  const correctEl=q.a?'optT':'optF';
+  const fb=document.getElementById('feedback');
+  if(val===q.a){
+    document.getElementById(chosen).classList.add('correct');
+    fb.className='feedback show ok';fb.innerHTML=`✅ <strong>¡Correcto!</strong> ${q.exp}`;
+    onCorrect(q.area||null);
+  } else {
+    document.getElementById(chosen).classList.add('wrong');
+    document.getElementById(correctEl).classList.add('correct');
+    fb.className='feedback show ko';fb.innerHTML=`❌ <strong>Incorrecto.</strong> ${q.exp}`;
+    onWrong();
+  }
+  document.getElementById('btnNext').classList.add('show');
+}
+
+// ════════════════════════════════════════════
+// LÓGICA DE PUNTUACIÓN
+// ════════════════════════════════════════════
+function onCorrect(area){
+  score++;S.totalAnswered++;S.totalCorrect++;S.streak++;
+  if(S.streak>S.bestStreak) S.bestStreak=S.streak;
+  const base=S.streak>=10?60:S.streak>=5?40:S.streak>=3?30:20;
+  const pts=isCoinsBoostActive()?base*2:base;
+  S.coins+=pts;S.totalCoins+=pts;
+  const xpBase=10+(S.streak>5?5:0);
+  gainXP(xpBase,area);
+  if(area && S.masteryCorrect.hasOwnProperty(area)){
+    S.masteryCorrect[area]++;
+    checkMasteries();
+  }
+  saveState();updateHeader();
+  floatPts('+'+pts+' 🪙');
+  const eObj=EMOJI_ITEMS.find(e=>e.id===S.activeEmoji)||EMOJI_ITEMS[0];
+  showToast(eObj.emoji+' ¡Correcto!');
+  checkAchievements();
+}
+
+function onWrong(){
+  S.totalAnswered++;
+  if(comodinUsedThisQ){
+    showToast('🛡️ ¡Comodín activado! Racha conservada.');
+  } else {
+    S.streak=0;
+  }
+  saveState();updateHeader();
+}
+
+function gainXP(amt,area){
+  const actual=isXPBoostActive()?amt*2:amt;
+  S.xp+=actual;
+  S.xpTotal=(S.xpTotal||0)+actual;
+  const needed=S.level*100;
+  if(S.xp>=needed){
+    S.xp-=needed;
+    S.level++;
+    // Comprobar nuevo título por nivel
+    const newTitle=getTitleForLevel(S.level);
+    if(newTitle && !S.unlockedTitles.includes(newTitle)){
+      S.unlockedTitles.push(newTitle);
+      showLevelModal(S.level,newTitle,null);
+    } else {
+      showLevelModal(S.level,null,null);
+    }
+    confetti();
+    checkAchievements();
+  }
+}
+
+function getTitleForLevel(lv){
+  let best=null;
+  LEVEL_TITLES.forEach(lt=>{if(lt.level<=lv) best=lt.title;});
+  return best;
+}
+
+function checkMasteries(){
+  MASTERY_AREAS.forEach(m=>{
+    if(!S.unlockedMasteries.includes(m.id)&&S.masteryCorrect[m.id]>=m.req){
+      S.unlockedMasteries.push(m.id);
+      if(!S.unlockedTitles.includes(m.title)) S.unlockedTitles.push(m.title);
+      showToast(`${m.emoji} ¡Maestría desbloqueada: ${m.name}! Título: "${m.title}"`);
+      confetti();
+      saveState();
+    }
+  });
+}
+
+function checkAchievements(){
+  ACHIEVEMENTS.forEach(ach=>{
+    if(!S.unlockedAchievements.includes(ach.id)&&ach.check(S)){
+      S.unlockedAchievements.push(ach.id);
+      if(ach.title&&!S.unlockedTitles.includes(ach.title)) S.unlockedTitles.push(ach.title);
+      showToast(`🎖️ Logro: "${ach.name}"${ach.title?' · Título: "'+ach.title+'"':''}`);
+      saveState();
+    }
+  });
+}
+
+// ════════════════════════════════════════════
+// LEVEL MODAL
+// ════════════════════════════════════════════
+function showLevelModal(lv,newTitle,masteryName){
+  document.getElementById('modalLevel').textContent=lv;
+  const titleEl=document.getElementById('modalNewTitle');
+  if(newTitle){titleEl.textContent='🏷️ Nuevo título: "'+newTitle+'"';titleEl.style.display='block';}
+  else titleEl.style.display='none';
+  const mastEl=document.getElementById('modalMastery');
+  if(masteryName){mastEl.textContent='🌟 '+masteryName;mastEl.style.display='block';}
+  else mastEl.style.display='none';
+  document.getElementById('levelModal').classList.add('show');
+}
+function closeLevelModal(){document.getElementById('levelModal').classList.remove('show');}
+
+// ════════════════════════════════════════════
+// SIGUIENTE / FIN
+// ════════════════════════════════════════════
+function nextQuestion(){
+  qIndex++;
+  if(qIndex>=questions.length) showResult();
+  else renderQuestion();
+}
+
+function showResult(){
+  document.getElementById('game-panel').style.display='none';
+  const rp=document.getElementById('result-panel');
+  rp.style.display='block';
+  const total=questions.length;
+  const pct=Math.round((score/total)*100);
+  document.getElementById('resultScore').textContent=pct+'%';
+  document.getElementById('resultStars').textContent=pct>=90?'⭐⭐⭐':pct>=60?'⭐⭐':'⭐';
+  document.getElementById('resultTitle').textContent=pct>=90?'¡Excelente!':pct>=60?'¡Bien hecho!':'Sigue practicando';
+  document.getElementById('resultMsg').textContent=`Has acertado ${score} de ${total}. ${pct>=90?'¡Dominas el tema!':pct>=60?'Repasa los errores.':'Te recomiendo repasar la teoría.'}`;
+  S.testsCompleted=(S.testsCompleted||0)+1;
+  saveState();
+  checkAchievements();
+  if(pct>=80) confetti();
+}
+
+// ════════════════════════════════════════════
+// TIENDA
+// ════════════════════════════════════════════
+function renderShop(){
+  renderStreakShop();
+  renderPowerShop();
+  renderEmojiShop();
+}
+
+function renderStreakShop(){
+  const g=document.getElementById('shopStreakGrid');
+  g.innerHTML='';
+  STREAK_ITEMS.forEach(item=>{
+    const qty=S.inventory.filter(i=>i===item.id).length;
+    const div=document.createElement('div');
+    div.className='shop-item';
+    div.innerHTML=`
+      <span class="shop-emoji">${item.emoji}</span>
+      <div class="shop-name">${item.name}${qty>0?` <span style="color:var(--teal);font-size:.8rem">(×${qty})</span>`:''}</div>
+      <div class="shop-desc">${item.desc}</div>
+      <div class="shop-price">🪙 ${item.price}</div>`;
+    div.onclick=()=>{
+      if(S.coins<item.price){showToast('❌ No tienes suficientes monedas');return;}
+      S.coins-=item.price;
+      S.inventory.push(item.id);
+      saveState();updateHeader();
+      showToast(`${item.emoji} ¡Compraste ${item.name}!`);
+      renderStreakShop();
+    };
+    g.appendChild(div);
+  });
+}
+
+function renderPowerShop(){
+  const g=document.getElementById('shopPowerGrid');
+  g.innerHTML='';
+  POWER_ITEMS.forEach(item=>{
+    const div=document.createElement('div');
+    div.className='shop-item';
+    let activeLabel='';
+    if(item.type==='xp_boost'&&isXPBoostActive()) activeLabel='<div style="color:var(--teal);font-size:.78rem;margin-top:.3rem">✅ Activo</div>';
+    if(item.type==='coins_boost'&&isCoinsBoostActive()) activeLabel='<div style="color:var(--gold);font-size:.78rem;margin-top:.3rem">✅ Activo</div>';
+    div.innerHTML=`
+      <span class="shop-emoji">${item.emoji}</span>
+      <div class="shop-name">${item.name}</div>
+      <div class="shop-desc">${item.desc}</div>
+      <div class="shop-price">🪙 ${item.price}</div>${activeLabel}`;
+    div.onclick=()=>{
+      if(S.coins<item.price){showToast('❌ No tienes suficientes monedas');return;}
+      S.coins-=item.price;
+      if(item.type==='xp_boost'){
+        S.xpBoostEnd=Date.now()+item.duration*1000;
+        showToast(`${item.emoji} ¡XP x2 durante ${item.duration}s!`);
+        checkBoostTimers();
+      } else if(item.type==='coins_boost'){
+        S.coinsBoostEnd=Date.now()+item.duration*1000;
+        showToast(`${item.emoji} ¡Monedas x2 durante ${item.duration}s!`);
+        checkBoostTimers();
+      } else if(item.type==='level_jump'){
+        S.level++;
+        const newTitle=getTitleForLevel(S.level);
+        if(newTitle&&!S.unlockedTitles.includes(newTitle)) S.unlockedTitles.push(newTitle);
+        showLevelModal(S.level,newTitle,null);
+        confetti();
+        showToast(`🚀 ¡Subiste al nivel ${S.level} de golpe!`);
+        checkAchievements();
+      }
+      saveState();updateHeader();
+      renderPowerShop();
+    };
+    g.appendChild(div);
+  });
+}
+
+function renderEmojiShop(){
+  const g=document.getElementById('shopEmojiGrid');
+  g.innerHTML='';
+  EMOJI_ITEMS.forEach(item=>{
+    // Check mastery unlock
+    const mastUnlocked=checkEmojiMasteryUnlock(item.id);
+    const owned=S.ownedEmojis.includes(item.id)||mastUnlocked;
+    if(mastUnlocked&&!S.ownedEmojis.includes(item.id)) S.ownedEmojis.push(item.id);
+    const canAfford=S.coins>=item.price||item.price===0;
+    const div=document.createElement('div');
+    div.className='shop-item'+(owned?' owned':'')+((!owned&&!canAfford)?' locked':'');
+    let priceHtml=owned?'<div class="shop-price owned-lbl">✅ Desbloqueado</div>':'<div class="shop-price">🪙 '+item.price+'</div>';
+    if(mastUnlocked&&!owned) priceHtml='<div class="shop-price owned-lbl">🌟 Por maestría</div>';
+    div.innerHTML=`
+      <span class="shop-emoji">${item.emoji}</span>
+      <div class="shop-name">${item.name}</div>
+      <div class="shop-desc">${item.desc}</div>
+      ${priceHtml}`;
+    if(!owned){
+      div.onclick=()=>{
+        if(!canAfford){showToast('❌ No tienes suficientes monedas');return;}
+        if(item.price>0) S.coins-=item.price;
+        S.ownedEmojis.push(item.id);
+        S.activeEmoji=item.id;
+        saveState();updateHeader();
+        showToast(`${item.emoji} ¡Emoji desbloqueado y activado!`);
+        renderEmojiShop();renderProfile();
+      };
+    } else {
+      div.onclick=()=>{S.activeEmoji=item.id;saveState();updateHeader();renderEmojiShop();showToast(`${item.emoji} Emoji activado!`);};
+    }
+    g.appendChild(div);
+  });
+}
+
+function checkEmojiMasteryUnlock(emojiId){
+  // Dominar las 6 áreas desbloquea el emoji corona
+  if(emojiId==='e_crown') return S.unlockedMasteries.length>=6;
+  if(emojiId==='e_rocket') return S.level>=15;
+  return false;
+}
+
+// ════════════════════════════════════════════
+// PERFIL
+// ════════════════════════════════════════════
+function renderProfile(){
+  const eObj=EMOJI_ITEMS.find(e=>e.id===S.activeEmoji)||EMOJI_ITEMS[0];
+  document.getElementById('profileAvatar').textContent=eObj.emoji;
+  document.getElementById('profileName').textContent=S.playerName||'Aventurero';
+  document.getElementById('profileTitle').textContent=S.activeTitle||'Novato';
+
+  // Maestrías activas
+  const mastNames=S.unlockedMasteries.map(id=>{const m=MASTERY_AREAS.find(x=>x.id===id);return m?m.emoji+' '+m.name:''}).filter(Boolean);
+  document.getElementById('profileMastery').textContent=mastNames.length>0?'Maestrías: '+mastNames.join(' · '):'Sin maestrías aún';
+
+  // Títulos
+  const tg=document.getElementById('titlesGrid');
+  tg.innerHTML='';
+  S.unlockedTitles.forEach(t=>{
+    const pill=document.createElement('div');
+    pill.className='title-pill'+(S.activeTitle===t?' active':'');
+    pill.textContent=t;
+    pill.onclick=()=>{S.activeTitle=t;saveState();renderProfile();showToast('🏷️ Título equipado: "'+t+'"');};
+    tg.appendChild(pill);
+  });
+
+  // Maestrías grid
+  const mg=document.getElementById('masteryGrid');
+  mg.innerHTML='';
+  MASTERY_AREAS.forEach(m=>{
+    const unlocked=S.unlockedMasteries.includes(m.id);
+    const count=S.masteryCorrect[m.id]||0;
+    const div=document.createElement('div');
+    div.className='mastery-card'+(unlocked?' unlocked':'');
+    div.innerHTML=`
+      <span class="mastery-emoji-big">${m.emoji}</span>
+      <div class="mastery-name">${m.name}</div>
+      <div class="mastery-desc">${m.desc}</div>
+      <div class="mastery-req">${unlocked?'✅ Desbloqueada':count+'/'+m.req+' correctas'}</div>
+      ${unlocked?'<div style="font-size:.72rem;color:var(--purple);margin-top:.3rem">Título: "'+m.title+'"</div>':''}`;
+    mg.appendChild(div);
+  });
+
+  // Logros
+  const al=document.getElementById('achList');
+  al.innerHTML='';
+  ACHIEVEMENTS.forEach(ach=>{
+    const unlocked=S.unlockedAchievements.includes(ach.id);
+    const div=document.createElement('div');
+    div.className='ach-item'+(unlocked?' unlocked':'');
+    div.innerHTML=`
+      <span class="ach-emoji">${ach.emoji}</span>
+      <div>
+        <div class="ach-name">${ach.name}</div>
+        <div class="ach-desc">${ach.desc}</div>
+        ${ach.title&&unlocked?'<div class="ach-title-tag">Título: "'+ach.title+'"</div>':''}
+      </div>`;
+    al.appendChild(div);
+  });
+}
+
+// ════════════════════════════════════════════
+// STATS
+// ════════════════════════════════════════════
+function renderStats(){
+  const needed=S.level*100;
+  const pct=Math.min(100,Math.round((S.xp/needed)*100));
+  document.getElementById('statLevel').textContent=S.level;
+  document.getElementById('statXP').textContent=`${S.xp} / ${needed} XP`;
+  document.getElementById('lvlFill').style.width=pct+'%';
+  document.getElementById('stAnswered').textContent=S.totalAnswered;
+  document.getElementById('stCorrect').textContent=S.totalCorrect;
+  document.getElementById('stCoins').textContent=S.totalCoins;
+  document.getElementById('stBest').textContent=S.bestStreak;
+  document.getElementById('stTest').textContent=S.testsCompleted||0;
+  document.getElementById('stXPTotal').textContent=S.xpTotal||0;
+}
+
+// ════════════════════════════════════════════
+// TEORÍA
+// ════════════════════════════════════════════
+const THEORY_DATA = [
+  {num:"01",title:"El espacio rural y el espacio urbano",color:"var(--orange)",html:`
+<div class="sec-t">
+  <div class="sec-title-t">¿Qué es el poblamiento?</div>
+  <div class="def-t">El <strong>poblamiento</strong> es la forma en que las personas ocupan el territorio. Da lugar a dos tipos: el espacio <strong>urbano</strong> y el espacio <strong>rural</strong>.</div>
+</div>
+<div class="sec-t">
+  <div class="sec-title-t">Criterios de distinción</div>
+  <table class="table-t">
+    <tr><th>Criterio</th><th>🌿 Espacio rural</th><th>🏙️ Espacio urbano</th></tr>
+    <tr><td>Tamaño del núcleo</td><td>Menos de 30 000 hab.</td><td>Más de 30 000 hab.</td></tr>
+    <tr><td>Densidad</td><td>Menos de 100 hab/km²</td><td>Alta densidad</td></tr>
+    <tr><td>Actividad económica</td><td>Sector primario (agricultura, ganadería, pesca…)</td><td>Sector terciario (servicios) y secundario (industria)</td></tr>
+    <tr><td>Paisaje</td><td>Espacios abiertos, campos, bosques</td><td>Edificios, infraestructuras, transporte denso</td></tr>
+  </table>
+</div>
+<div class="sec-t">
+  <div class="sec-title-t">¿Por qué se reducen las diferencias hoy?</div>
+  <ul class="clean-t">
+    <li><strong>Mejoras en el transporte:</strong> las personas pueden vivir en zonas rurales y desplazarse diariamente al trabajo en la ciudad.</li>
+    <li><strong>Traslado de empresas:</strong> algunas se instalan en municipios rurales, acercando el empleo al campo.</li>
+    <li><strong>Teletrabajo:</strong> permite trabajar para empresas urbanas desde cualquier lugar, incluido el mundo rural.</li>
+  </ul>
+</div>
+<div class="sec-t"><div class="sec-title-t">Conceptos clave</div><span class="kc-t">Poblamiento</span><span class="kc-t">Espacio rural</span><span class="kc-t">Espacio urbano</span><span class="kc-t">Teletrabajo</span><span class="kc-t">Sector primario</span></div>
+<div class="summary-t"><div class="summary-label-t">Resumen</div><p>El poblamiento distingue entre espacios rurales (pocos habitantes, actividad agraria) y urbanos (alta densidad, servicios). Hoy, estas diferencias se difuminan gracias al transporte, la descentralización empresarial y el teletrabajo.</p></div>`},
+  {num:"02",title:"Los flujos entre espacios rurales y urbanos",color:"var(--teal)",html:`
+<div class="sec-t">
+  <div class="sec-title-t">¿Qué son los flujos?</div>
+  <div class="def-t">Los espacios rurales y urbanos están <strong>interconectados</strong> mediante intercambios continuos de personas, recursos y servicios que circulan en <strong>ambas direcciones</strong>.</div>
+</div>
+<div class="sec-t">
+  <div class="sec-title-t">Flujos bidireccionales</div>
+  <div class="two-t">
+    <div class="box-t"><h4>🌾 Del campo a la ciudad</h4><ul class="clean-t"><li>Agua, energía, alimentos y materias primas para la industria.</li><li>Mano de obra: personas que se trasladan permanente o temporalmente a trabajar.</li><li>Espacios de recreo y descanso para los ciudadanos.</li></ul></div>
+    <div class="box-t"><h4>🏙️ De la ciudad al campo</h4><ul class="clean-t"><li>Bienes y servicios: sanidad, comercio, ocio, educación.</li><li>Posibilidad de contacto con gente de diversas procedencias.</li><li>Turismo rural y cultural: los habitantes urbanos dinamizan la economía local.</li></ul></div>
+  </div>
+</div>
+<div class="sec-t"><div class="sec-title-t">Conceptos clave</div><span class="kc-t">Flujos rurales-urbanos</span><span class="kc-t">Interdependencia</span><span class="kc-t">Éxodo rural</span><span class="kc-t">Turismo rural</span><span class="kc-t">Flujos pendulantes</span></div>
+<div class="summary-t"><div class="summary-label-t">Resumen</div><p>Campo y ciudad no son mundos opuestos: se necesitan mutuamente. El rural aporta recursos naturales y mano de obra; la ciudad devuelve servicios, capital y dinamismo cultural.</p></div>`},
+  {num:"03",title:"Tipos de poblamiento rural y agrario",color:"#27ae60",html:`
+<div class="sec-t">
+  <div class="sec-title-t">Tres conceptos que se confunden</div>
+  <table class="table-t">
+    <tr><th>Concepto</th><th>Definición</th><th>Ejemplos</th></tr>
+    <tr><td><strong>Espacio natural</strong></td><td>No ha sido modificado por la acción humana.</td><td>Parque nacional, bosque virgen</td></tr>
+    <tr><td><strong>Espacio rural</strong></td><td>El ser humano ha transformado el espacio para actividades no urbanas.</td><td>Aldeas, parques eólicos</td></tr>
+    <tr><td><strong>Espacio agrario</strong></td><td>La intervención está ligada a la agricultura y ganadería.</td><td>Olivar, dehesa, regadío</td></tr>
+  </table>
+</div>
+<div class="sec-t">
+  <div class="sec-title-t">Tipos de poblamiento rural</div>
+  <ul class="clean-t">
+    <li><strong>Poblamiento aislado:</strong> viviendas dispersas y muy alejadas (masías, cortijos, caseríos).</li>
+    <li><strong>Poblamiento disperso:</strong> núcleos pequeños repartidos por el territorio; frecuente en el norte peninsular (Galicia, Asturias, Cantabria).</li>
+    <li><strong>Poblamiento concentrado:</strong> la población rural se agrupa en núcleos con calles y plazas. Típico del sur, interior y Levante peninsular.</li>
+  </ul>
+</div>
+<div class="sec-t"><div class="sec-title-t">Conceptos clave</div><span class="kc-t">Espacio natural</span><span class="kc-t">Espacio rural</span><span class="kc-t">Espacio agrario</span><span class="kc-t">Poblamiento aislado</span><span class="kc-t">Poblamiento concentrado</span></div>
+<div class="summary-t"><div class="summary-label-t">Resumen</div><p>No todo lo que no es ciudad es lo mismo: hay que distinguir entre espacio natural, rural y agrario. El hábitat rural puede ser aislado, disperso o concentrado.</p></div>`},
+  {num:"04",title:"El origen y la evolución de las ciudades",color:"var(--purple)",html:`
+<div class="sec-t">
+  <div class="sec-title-t">Las primeras ciudades</div>
+  <div class="def-t">Las primeras ciudades surgieron en la <strong>Revolución Neolítica</strong>, tras la aparición de la agricultura y la ganadería. Los excedentes alimentarios permitieron el intercambio comercial, que atrajo población y generó los primeros núcleos urbanos.</div>
+</div>
+<div class="sec-t">
+  <div class="sec-title-t">Evolución histórica</div>
+  <table class="table-t">
+    <tr><th>Etapa</th><th>Características</th></tr>
+    <tr><td><strong>Edad Antigua</strong></td><td>Ciudades-Estado mesopotámicas; polis griegas; los romanos extendieron la red urbana por Europa.</td></tr>
+    <tr><td><strong>Edad Media</strong></td><td>Ciudades amuralladas, calles estrechas y sinuosas, articuladas en torno a catedrales y mezquitas.</td></tr>
+    <tr><td><strong>Edad Moderna</strong></td><td>Planificación del espacio urbano. Los monarcas embellecen las ciudades para mostrar su poder.</td></tr>
+    <tr><td><strong>Revolución Industrial (XIX)</strong></td><td>Se derriban murallas, surgen fábricas y barrios obreros, la burguesía se instala en ensanches planificados.</td></tr>
+    <tr><td><strong>Ciudad posindustrial (XX)</strong></td><td>Deslocalización, reconversión de espacios industriales, suburbanización y gentrificación.</td></tr>
+  </table>
+</div>
+<div class="sec-t"><div class="sec-title-t">Conceptos clave</div><span class="kc-t">Revolución Neolítica</span><span class="kc-t">Ensanche</span><span class="kc-t">Desindustrialización</span><span class="kc-t">Deslocalización</span></div>
+<div class="summary-t"><div class="summary-label-t">Resumen</div><p>Las ciudades nacen con la agricultura y evolucionan en cada época: de las polis antiguas a las ciudades medievales amuralladas, de los ensanches industriales a las metrópolis actuales.</p></div>`},
+  {num:"05",title:"Funciones y morfología urbanas",color:"var(--orange2)",html:`
+<div class="sec-t">
+  <div class="sec-title-t">Las cuatro funciones de las ciudades</div>
+  <ul class="clean-t">
+    <li><strong>Función comercial:</strong> bancos, seguros, transporte… Se han trasladado a la periferia en busca de suelo más barato.</li>
+    <li><strong>Función industrial:</strong> las más contaminantes se han trasladado a la periferia o a otros países. Necesita cercanía a servicios e I+D.</li>
+    <li><strong>Función política y administrativa:</strong> las capitales albergan organismos públicos nacionales e internacionales.</li>
+    <li><strong>Función cultural:</strong> ciudades universitarias (Cambridge, Salamanca), de patrimonio histórico (Toledo), de peregrinación (Santiago), o de festivales.</li>
+  </ul>
+</div>
+<div class="sec-t">
+  <div class="sec-title-t">Los tres tipos de trama urbana</div>
+  <table class="table-t">
+    <tr><th>Trama</th><th>Características</th><th>Origen típico</th></tr>
+    <tr><td><strong>Irregular</strong></td><td>Calles estrechas y sinuosas, crecimiento espontáneo.</td><td>Ciudades medievales (cascos históricos, medinas árabes)</td></tr>
+    <tr><td><strong>En cuadrícula (damero)</strong></td><td>Calles paralelas y perpendiculares formando manzanas regulares.</td><td>Ensanches del XIX (Eixample de Barcelona), ciudades coloniales</td></tr>
+    <tr><td><strong>Radiocéntrica</strong></td><td>Calles desde un núcleo central cortadas por anillos concéntricos.</td><td>Ciudades medievales con función defensiva; capitales con gran plaza central</td></tr>
+  </table>
+</div>
+<div class="sec-t"><div class="sec-title-t">Conceptos clave</div><span class="kc-t">Morfología urbana</span><span class="kc-t">Trama irregular</span><span class="kc-t">Trama en cuadrícula</span><span class="kc-t">Trama radiocéntrica</span></div>
+<div class="summary-t"><div class="summary-label-t">Resumen</div><p>Las ciudades cumplen cuatro funciones (comercial, industrial, política, cultural) y tienen tres tipos de trama: irregular (medieval), en cuadrícula (ensanche XIX) o radiocéntrica.</p></div>`},
+  {num:"06",title:"La jerarquía urbana: sistemas de ciudades",color:"var(--teal)",html:`
+<div class="sec-t">
+  <div class="sec-title-t">¿Cómo se relacionan las ciudades?</div>
+  <ul class="clean-t">
+    <li><strong>Flujo pendulante:</strong> movimiento de personas entre el lugar de residencia y el de trabajo, en ambas direcciones.</li>
+    <li><strong>Redes de transporte:</strong> el crecimiento urbano exige infraestructuras que conecten todos los puntos de la ciudad y la región.</li>
+    <li><strong>Absorción:</strong> las ciudades que crecen mucho acaban integrando núcleos cercanos formando <strong>megalópolis</strong> (más de 10 millones de habitantes).</li>
+  </ul>
+</div>
+<div class="sec-t">
+  <div class="sec-title-t">Los 4 niveles (escala mundial)</div>
+  <table class="table-t">
+    <tr><th>Nivel</th><th>Población</th><th>Características</th></tr>
+    <tr><td><strong>Centros comarcales</strong></td><td>&lt; 200 000 hab.</td><td>Prestan servicios básicos a los núcleos rurales del entorno.</td></tr>
+    <tr><td><strong>Metrópolis regionales</strong></td><td>200 000 – 1 M hab.</td><td>Centro administrativo y comercial de su región.</td></tr>
+    <tr><td><strong>Centros nacionales</strong></td><td>&gt; 1 M hab.</td><td>Ciudades más importantes del país.</td></tr>
+    <tr><td><strong>Grandes metrópolis mundiales</strong></td><td>&gt; 10 M hab.</td><td>Influencia global. Nueva York, Tokio, Londres…</td></tr>
+  </table>
+</div>
+<div class="sec-t">
+  <div class="sec-title-t">El sistema urbano europeo</div>
+  <ul class="clean-t">
+    <li>Europa tiene cerca del <strong>80 %</strong> de su población en núcleos urbanos.</li>
+    <li><strong>Dorsal europea:</strong> de Londres a Milán, el espacio más urbanizado. Incluye el <strong>triángulo de oro</strong> (Londres–París–Colonia).</li>
+    <li>Otros ejes: Arco atlántico, Arco mediterráneo, Eje del Danubio, Eje báltico.</li>
+  </ul>
+</div>
+<div class="sec-t">
+  <div class="sec-title-t">La jerarquía urbana española</div>
+  <table class="table-t">
+    <tr><th>Categoría</th><th>Población</th><th>Ciudades</th></tr>
+    <tr><td><strong>Metrópolis nacionales</strong></td><td>&gt; 3 M hab.</td><td>Madrid, Barcelona</td></tr>
+    <tr><td><strong>Metrópolis regionales</strong></td><td>500 000 – 1,5 M hab.</td><td>Valencia, Sevilla, Málaga, Bilbao, Zaragoza</td></tr>
+    <tr><td><strong>Metrópolis subregionales</strong></td><td>250 000 – 500 000 hab.</td><td>Murcia, Alicante, Valladolid, Vigo, A Coruña…</td></tr>
+    <tr><td><strong>Ciudades medias</strong></td><td>50 000 – 200 000 hab.</td><td>Burgos, Cádiz, Logroño, San Sebastián…</td></tr>
+    <tr><td><strong>Centros comarcales</strong></td><td>10 000 – 50 000 hab.</td><td>Haro, Astorga, Zafra, Villena…</td></tr>
+  </table>
+</div>
+<div class="sec-t"><div class="sec-title-t">Conceptos clave</div><span class="kc-t">Jerarquía urbana</span><span class="kc-t">Megalópolis</span><span class="kc-t">Dorsal europea</span><span class="kc-t">Triángulo de oro</span><span class="kc-t">Metrópolis nacional</span></div>
+<div class="summary-t"><div class="summary-label-t">Resumen</div><p>Las ciudades se organizan en jerarquías: desde los centros comarcales hasta las megalópolis mundiales. En Europa destaca la dorsal Londres–Milán; en España, Madrid y Barcelona lideran el sistema urbano.</p></div>`},
+  {num:"07",title:"Las grandes aglomeraciones y los problemas urbanos",color:"#b7860b",html:`
+<div class="sec-t">
+  <div class="sec-title-t">El crecimiento de las grandes ciudades</div>
+  <div class="def-t">Las ciudades de los <strong>países menos desarrollados</strong> crecen muy rápido por su alta natalidad y el <strong>éxodo rural</strong>. Este crecimiento es desordenado: barriadas sin servicios básicos, desempleo, violencia y malas condiciones higiénicas. En 2030, más del <strong>60 % de la población mundial</strong> vivirá en ciudades.</div>
+</div>
+<div class="sec-t">
+  <div class="sec-title-t">¿Son las megalópolis un problema o una solución?</div>
+  <div class="two-t">
+    <div class="box-t"><h4>⚠️ Desafíos</h4><ul class="clean-t"><li>Abastecimiento energético.</li><li>Gestión de residuos a gran escala.</li><li>Suministro de agua y alimentos.</li><li>Planificación urbana desbordada.</li></ul></div>
+    <div class="box-t"><h4>✅ Ventajas (visión alternativa)</h4><ul class="clean-t"><li>El poblamiento disperso es más destructivo ambientalmente.</li><li>Las megalópolis son más eficientes en coste económico.</li><li>Concentran recursos e infraestructuras.</li></ul></div>
+  </div>
+</div>
+<div class="sec-t">
+  <div class="sec-title-t">Problemas ambientales</div>
+  <ul class="clean-t">
+    <li><strong>Calidad del aire:</strong> la contaminación de coches e industrias deteriora la salud.</li>
+    <li><strong>Residuos urbanos:</strong> en España se generan 485 kg por habitante y año (INE).</li>
+    <li><strong>Contaminación acústica y lumínica:</strong> el ruido y el exceso de luz nocturna alteran el sueño.</li>
+    <li><strong>Consumo de recursos:</strong> el 75 % del consumo mundial de recursos se da en ciudades.</li>
+  </ul>
+</div>
+<div class="sec-t">
+  <div class="sec-title-t">Problemas sociales</div>
+  <ul class="clean-t">
+    <li><strong>Acceso a la vivienda:</strong> el suelo como inversión encarece el precio y dificulta el acceso a jóvenes.</li>
+    <li><strong>Gentrificación:</strong> el precio del centro es tan alto que lo ocupan hoteles y apartamentos turísticos.</li>
+    <li><strong>Segregación:</strong> la concentración de inmigrantes en barrios concretos puede derivar en guetos.</li>
+    <li><strong>Falta de servicios públicos:</strong> déficit de parques, instalaciones deportivas y servicios saturados.</li>
+  </ul>
+</div>
+<div class="sec-t"><div class="sec-title-t">Conceptos clave</div><span class="kc-t">Éxodo rural</span><span class="kc-t">Megalópolis</span><span class="kc-t">Gentrificación</span><span class="kc-t">Segregación</span><span class="kc-t">Contaminación acústica</span><span class="kc-t">Deslocalización</span></div>
+<div class="summary-t"><div class="summary-label-t">Resumen</div><p>El rápido crecimiento urbano genera graves problemas ambientales (contaminación, residuos, sobreconsumo) y sociales (precio de la vivienda, gentrificación, segregación). Las megalópolis son al mismo tiempo el mayor reto y, para algunos geógrafos, la mejor solución de eficiencia territorial.</p></div>`},
+];
+
+function openTheory(){
+  const body=document.getElementById('theoryBody');
+  body.innerHTML='';
+  THEORY_DATA.forEach((t,i)=>{
+    const card=document.createElement('div');
+    card.className='theory-card';
+    card.style.borderLeftColor=t.color;
+    card.innerHTML=`<h4>${t.num}. ${t.title}</h4><p>Toca para ver el contenido completo</p>`;
+    card.onclick=()=>{
+      // Toggle detail
+      const existing=body.querySelector('.theory-detail.show');
+      const myDetail=document.getElementById('tdetail_'+i);
+      if(myDetail){
+        myDetail.classList.toggle('show');
+      } else {
+        const det=document.createElement('div');
+        det.className='theory-detail show';
+        det.id='tdetail_'+i;
+        det.innerHTML=t.html;
+        card.after(det);
+      }
+    };
+    body.appendChild(card);
+  });
+  document.getElementById('theoryModal').classList.add('show');
+}
+function closeTheory(){document.getElementById('theoryModal').classList.remove('show');}
+
+// ════════════════════════════════════════════
+// UTILS
+// ════════════════════════════════════════════
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2600);
+}
+
+function floatPts(txt){
+  const s=document.createElement('div');
+  s.className='floatpt';s.textContent=txt;
+  s.style.left=(window.innerWidth/2-30)+'px';
+  s.style.top=(window.innerHeight/2)+'px';
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(),1400);
+}
+
+function confetti(){
+  const cols=['#ff6b35','#ffd166','#06d6a0','#4d96ff','#b56bff','#ef476f'];
+  for(let i=0;i<70;i++){
+    const c=document.createElement('div');c.className='conf';
+    c.style.cssText=`left:${Math.random()*100}vw;top:-20px;background:${cols[~~(Math.random()*cols.length)]};width:${6+Math.random()*7}px;height:${6+Math.random()*7}px;--d:${1.5+Math.random()*2}s;animation-delay:${Math.random()*.8}s`;
+    document.body.appendChild(c);setTimeout(()=>c.remove(),4000);
+  }
+}
+</script>
+</body>
+</html>
